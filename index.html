@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For You 💕</title>
+<style>
+:root{--rose:#ffb3d1;--pink:#ff5e9c;--cream:#fff4f8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Georgia,'Times New Roman',serif;color:var(--cream);background:linear-gradient(160deg,#2a0f2e,#5b1a4a);overflow:hidden;line-height:1.7}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hearts span{position:absolute;bottom:-40px;opacity:.4;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+
+.page{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .8s,transform .8s}
+.page.active{opacity:1;pointer-events:auto;transform:none}
+h1{font-size:clamp(34px,8vw,70px);font-weight:400;font-style:italic;color:var(--rose);text-shadow:0 0 40px #ff7eb680;margin-bottom:20px;max-width:900px}
+.lines{max-width:520px;font-size:clamp(17px,3.4vw,21px);margin-bottom:34px}
+.lines p{margin-bottom:6px}
+.emoji{font-size:54px;margin-bottom:10px}
+/* WhatsApp-style sticker: big, white die-cut outline, soft shadow, playful wiggle */
+.sticker{font-size:clamp(110px,26vw,170px);line-height:1;margin-bottom:14px;display:inline-block;
+  filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 10px 14px #0008);
+  animation:wiggle 2.4s ease-in-out infinite}
+.sticker svg{width:clamp(220px,58vw,320px);height:auto;display:block;overflow:visible}
+.sticker img{width:clamp(120px,30vw,180px);height:auto;display:block}
+.page.active .sticker{animation:stickIn .7s cubic-bezier(.3,1.6,.5,1),wiggle 2.4s .7s ease-in-out infinite}
+@keyframes stickIn{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-6px)}}
+
+button.b{font:inherit;font-size:19px;padding:13px 38px;border-radius:50px;border:0;cursor:pointer;background:linear-gradient(90deg,#ff7eb6,var(--pink));color:#fff;box-shadow:0 8px 30px #ff5e9c70;transition:transform .2s}
+button.b:hover{transform:scale(1.08)}
+
+/* envelope + letter */
+.env{font-size:min(36vw,170px);cursor:pointer;background:none;border:0;animation:shake 2.2s infinite;filter:drop-shadow(0 0 30px #ff7eb6aa)}
+@keyframes shake{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}85%{transform:rotate(-5deg)}}
+.hint{font-style:italic;color:var(--rose);margin-bottom:16px;font-size:20px}
+#letterBox{display:none;max-width:620px;width:100%;background:#fff4f8;color:#4a1d3a;border-radius:14px;padding:30px 28px;text-align:left;font-size:clamp(16px,3.2vw,19px);box-shadow:0 20px 60px #0009;animation:unfold .8s both;max-height:72vh;overflow-y:auto}
+#letterBox .sig{margin-top:14px;text-align:right;font-style:italic;color:#b02a63}
+@keyframes unfold{from{opacity:0;transform:scale(.6) rotateX(60deg)}to{opacity:1;transform:none}}
+#nextLetter{display:none;margin-top:22px}
+
+/* forgive bar */
+.bar{width:min(86vw,460px);margin:10px 0 8px}
+.track{position:relative;height:46px;border-radius:30px;background:#ffffff1f;border:1px solid #ffffff30;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff7eb6,#ff3d85);transition:width .15s}
+.pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;text-shadow:0 1px 6px #0008}
+input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sub{color:var(--rose);font-style:italic;margin-top:10px;min-height:30px}
+
+/* gallery */
+.galpage{justify-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:36px 16px 60px}
+.gal{columns:3;column-gap:clamp(10px,2vw,18px);width:min(94vw,860px)}
+.pol{break-inside:avoid;margin-bottom:clamp(10px,2vw,18px);background:#fff;padding:8px 8px 26px;border-radius:4px;box-shadow:0 10px 25px #0007;transform:rotate(var(--r));opacity:0;transition:opacity .7s,transform .7s}
+.pol.show{opacity:1}
+.pol:hover{transform:rotate(0) scale(1.08);z-index:2}
+.pol .ph{background:linear-gradient(135deg,#ffb3d1,#b57bff);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;min-height:60px}
+.pol img{width:100%;height:auto;display:block}
+.cap{color:#6b2a52;font-size:13px;margin-top:6px;font-style:italic}
+@media(max-width:620px){.gal{columns:2}.pol{padding:6px 6px 20px}.cap{font-size:11px}}
+
+.conf{position:fixed;top:-30px;font-size:26px;z-index:9;pointer-events:none;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<div id="app"></div>
+
+<script>
+/* ✏️ ===== EDIT EVERYTHING HERE ===== */
+const HER_NAME = "My Love";
+
+// pages 1-4: title, 2-3 lines, button text
+const PAGES = [
+  { emoji:"🎁", title:"I have something for you", button:"Hear me out",
+    lines:["I know words are never enough,","but there is something I need to say.","Please give me just a few minutes."] },
+  { sticker:scene("comfort"), title:"I know I hurt you", button:"Next",
+    lines:["I saw it in your eyes,","and it broke my heart too.","You never deserved to feel that way."] },
+  { sticker:scene("hug"), title:"You mean everything", button:"Next",
+    lines:["You are my peace, my happiness,","and the best part of my life.","Nothing matters to me more than you."] },
+  { sticker:scene("flowers"), title:"I'm truly sorry", button:"Next",
+    lines:["For my mistakes and my words,","for every moment I made you sad.","I am sorry, from the bottom of my heart."] },
+];
+
+const LETTER = `Dear ${HER_NAME},
+
+I don't know how to start this, because no words feel big enough. But I want you to know that I am truly, deeply sorry.
+
+I have replayed everything over and over in my mind. I'm not going to make excuses, because there are none. I hurt you, and the person I love most in this world is the last person I ever wanted to see in pain. Knowing that I caused your tears breaks me more than anything.
+
+You have always been there for me, with your patience, your care and your love, even on the days I didn't deserve it. I took it for granted, and I'm so sorry. You never asked for much, only for me to understand you, and I failed you when it mattered.
+
+I'm not asking you to forget what happened, or to forgive me right away. Take all the time you need. I will wait, because you are worth waiting for.
+
+What I can promise is this: I will listen before I speak. I will think before I react. I will choose you, every single day, and I will work to earn back the trust and the smile I took from you.
+
+You are not just someone I love. You are my home. And I would give anything to make this right.
+
+I'm sorry, from the deepest part of my heart. 💔`;
+const SIGN = "— Yours, Vedant Modi ❤️";
+
+const FORGIVE_MESSAGES = ["Slide to forgive me 🥺","Please… 🥹","A little more… 💗","Almost there 🌸","You're the best! 💖"];
+
+// 6 memory photos: put your pictures in a "photos" folder next to this file
+const PHOTOS = [
+  {src:"photos/1.jpg", cap:"Birthday surprise 🎂"},
+  {src:"photos/2.jpg", cap:"Just us 💕"},
+  {src:"photos/3.jpg", cap:"Rooftop nights"},
+  {src:"photos/4.jpg", cap:"A rose for you 🌹"},
+  {src:"photos/5.jpg", cap:"Garba nights"},
+  {src:"photos/6.jpg", cap:"Our concert night"},
+  {src:"photos/7.jpg", cap:"Dinner dates"},
+];
+const MEMORY_TITLE = "Our beautiful memories 📸";
+// 🎵 song: put your mp3 at music/song.mp3 (starts when she taps the first button)
+const SONG = "music/song.mp3";
+const SONG_VOLUME = 0.7;
+const SONG_START = 47;  // seconds where the part you want begins (0 = from the very start)
+const SONG_END = 0;     // seconds where that part ends and loops back (0 = play to the end of the song)
+// optional: lines you want shown under the photos (type or paste your own, one per entry)
+const SONG_LINES = [
+  "Tere bina har din adhoora lagta hai,",
+  "teri hasi ke bina ghar bhi sunsaan lagta hai.",
+  "Galti meri thi, ye main maanta hoon,",
+  "aur dil se tujhse maafi maangta hoon.",
+  "Bas ek mauka de de, main sab theek kar dunga,",
+  "teri har muskaan ki main hifaazat karunga.",
+  "Tu meri duniya hai, tu hi mera ghar hai,",
+  "tere bina, meri jaan, kuch bhi nahi hai. 💕"
+];
+const MEMORY_END ="I want to make many more with you. 💕";
+/* ===== END EDIT ===== */
+
+/* ---- background song ---- */
+const audio=new Audio(SONG);audio.loop=false;audio.volume=SONG_VOLUME;audio.preload='auto';
+audio.addEventListener('ended',()=>{audio.currentTime=SONG_START;audio.play()});
+// play only the chosen part: when it reaches SONG_END, go back to SONG_START
+audio.addEventListener('timeupdate',()=>{ if(SONG_END>0 && audio.currentTime>=SONG_END){audio.currentTime=SONG_START;} });
+function seekStart(){ if(SONG_START>0) audio.currentTime=SONG_START }
+let musicOn=false;
+function startMusic(){
+  if(musicOn)return;
+  if(audio.readyState>=1) seekStart(); else audio.addEventListener('loadedmetadata',seekStart,{once:true});
+  audio.play().then(()=>{musicOn=true}).catch(()=>{});
+}
+
+/* ---- cute bear couple stickers (drawn in code) ---- */
+function heart(x,y,s=1,c="#ff5e9c"){return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 4 C-14 -8 -4 -20 0 -10 C4 -20 14 -8 0 4Z" fill="${c}" stroke="none"/>`}
+function bear(x,y,kind,face){
+  const w=kind==="w";
+  const fill=w?"#ffffff":"#c68a58", line=w?"#e0cbd9":"#8a5230", muz=w?"#fff0f5":"#ebc79f";
+  let s=`<g stroke="${line}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="${x}" cy="${y+40}" rx="23" ry="20" fill="${fill}"/>
+    <circle cx="${x-25}" cy="${y-22}" r="11" fill="${fill}"/><circle cx="${x+25}" cy="${y-22}" r="11" fill="${fill}"/>
+    <circle cx="${x-25}" cy="${y-22}" r="5" fill="#ffb3c7" stroke="none"/><circle cx="${x+25}" cy="${y-22}" r="5" fill="#ffb3c7" stroke="none"/>
+    <ellipse cx="${x}" cy="${y}" rx="35" ry="30" fill="${fill}"/>
+    <ellipse cx="${x}" cy="${y+9}" rx="14" ry="10" fill="${muz}" stroke="none"/>
+    <ellipse cx="${x}" cy="${y+3}" rx="4.5" ry="3.2" fill="#4a2a20" stroke="none"/>
+    <ellipse cx="${x-23}" cy="${y+8}" rx="6" ry="4" fill="#ff9db8" opacity=".75" stroke="none"/>
+    <ellipse cx="${x+23}" cy="${y+8}" rx="6" ry="4" fill="#ff9db8" opacity=".75" stroke="none"/>`;
+  const ink="#4a2a20";
+  if(face==="cry") s+=`<path d="M${x-18} ${y-5} q6 -7 12 0 M${x+6} ${y-5} q6 -7 12 0" fill="none" stroke="${ink}" stroke-width="2.6"/>
+    <path d="M${x-13} ${y-2} q-4 12 -1 25 M${x+13} ${y-2} q4 12 1 25" fill="none" stroke="#7cc3ff" stroke-width="5"/>
+    <ellipse cx="${x}" cy="${y+16}" rx="4" ry="3" fill="#b33a4a" stroke="none"/>`;
+  if(face==="happy") s+=`<path d="M${x-18} ${y-2} q6 -8 12 0 M${x+6} ${y-2} q6 -8 12 0" fill="none" stroke="${ink}" stroke-width="2.6"/>
+    <path d="M${x-5} ${y+13} q5 6 10 0" fill="none" stroke="${ink}" stroke-width="2.2"/>`;
+  if(face==="sorry") s+=`<circle cx="${x-12}" cy="${y-4}" r="3.6" fill="${ink}" stroke="none"/><circle cx="${x+12}" cy="${y-4}" r="3.6" fill="${ink}" stroke="none"/>
+    <circle cx="${x-13}" cy="${y-5.4}" r="1.2" fill="#fff" stroke="none"/><circle cx="${x+11}" cy="${y-5.4}" r="1.2" fill="#fff" stroke="none"/>
+    <path d="M${x-19} ${y-11} L${x-7} ${y-16} M${x+7} ${y-16} L${x+19} ${y-11}" fill="none" stroke="${ink}" stroke-width="2"/>
+    <path d="M${x-4} ${y+15} q4 -4 8 0" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  s+=`</g>`;
+  return s;
+}
+function arm(x,y,kind,rot){
+  const w=kind==="w";
+  return `<ellipse cx="${x}" cy="${y}" rx="8" ry="14" transform="rotate(${rot} ${x} ${y})" fill="${w?"#fff":"#c68a58"}" stroke="${w?"#e0cbd9":"#8a5230"}" stroke-width="2"/>`;
+}
+function scene(name){
+  let inner="";
+  if(name==="comfort"){      // white bear crying, brown bear patting her
+    inner=bear(150,66,"b","sorry")+bear(68,70,"w","cry")+arm(104,104,"b",70)+arm(46,106,"w",-15)
+      +`<path d="M30 40 q-4 8 0 12 q4 -4 0 -12z M108 30 q-3 7 0 10 q3 -3 0 -10z" fill="#7cc3ff" stroke="none"/>`;
+  }
+  if(name==="hug"){          // both happy, cuddling
+    inner=bear(138,72,"b","happy")+bear(84,72,"w","happy")+arm(112,108,"w",90)+arm(112,114,"b",90)
+      +heart(110,10,1.6)+heart(60,22,1,"#ff9db8")+heart(165,24,1.1,"#ff9db8")+heart(32,60,.8)+heart(190,60,.8);
+  }
+  if(name==="flowers"){      // brown bear sorry, holding flowers for white bear
+    const fl=(x,y,c)=>`<g stroke="none"><circle cx="${x-5}" cy="${y}" r="5" fill="${c}"/><circle cx="${x+5}" cy="${y}" r="5" fill="${c}"/><circle cx="${x}" cy="${y-5}" r="5" fill="${c}"/><circle cx="${x}" cy="${y+5}" r="5" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#ffd54a"/></g>`;
+    inner=bear(150,70,"w","sorry")+bear(68,70,"b","sorry")
+      +`<path d="M112 128 L112 100" stroke="#4caf50" stroke-width="3" stroke-linecap="round"/><path d="M104 128 L112 104 M120 128 L112 104" stroke="#4caf50" stroke-width="2.5" stroke-linecap="round"/>`
+      +fl(112,92,"#ff7eb6")+fl(100,98,"#ffb3d1")+fl(124,98,"#ff5e9c")+arm(96,112,"b",-60)
+      +`<path d="M176 30 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3z" fill="#ffd54a" stroke="none"/>`;
+  }
+  return `<svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+}
+
+const $=(s,r=document)=>r.querySelector(s);
+const app=$('#app');
+const pages=[];
+
+// floating hearts
+for(let i=0;i<22;i++){
+  const s=document.createElement('span');
+  s.textContent=['💗','💕','💖','🌸'][i%4];
+  s.style.left=Math.random()*100+'%';
+  s.style.fontSize=14+Math.random()*26+'px';
+  s.style.animationDuration=9+Math.random()*10+'s';
+  s.style.animationDelay=-Math.random()*15+'s';
+  $('#hearts').appendChild(s);
+}
+function confetti(n){
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');c.className='conf';
+    c.textContent=['💖','💕','🌸','✨','🌹'][i%5];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDelay=Math.random()*1.5+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),6000);
+  }
+}
+function mk(html){const d=document.createElement('div');d.className='page';d.innerHTML=html;app.appendChild(d);pages.push(d);return d}
+let cur=-1;
+function go(n){cur=n;pages.forEach((p,i)=>p.classList.toggle('active',i===n))}
+const next=()=>go(cur+1);
+
+// pages 1-4
+PAGES.forEach(p=>{
+  // sticker can be an emoji, or set stickerImg:"stickers/cry.webp" to use a real WhatsApp sticker image
+  const top=p.stickerImg?`<div class="sticker"><img src="${p.stickerImg}" alt=""></div>`
+    :p.sticker?`<div class="sticker">${p.sticker}</div>`:`<div class="emoji">${p.emoji}</div>`;
+  const d=mk(`${top}<h1>${p.title}</h1>
+    <div class="lines">${p.lines.map(l=>`<p>${l}</p>`).join('')}</div>
+    <button class="b">${p.button}</button>`);
+  $('button',d).onclick=()=>{startMusic();next()};
+});
+
+// page 5: envelope -> letter
+const L=mk(`<p class="hint" id="lh">A letter for you… tap to open 💌</p>
+  <button class="env" id="env">💌</button>
+  <div id="letterBox"></div>
+  <button class="b" id="nextLetter">Next</button>`);
+$('#env',L).onclick=()=>{
+  $('#env',L).style.display='none';$('#lh',L).style.display='none';
+  const box=$('#letterBox',L);box.style.display='block';
+  box.innerHTML=LETTER.split('\n\n').map(p=>`<p style="margin-bottom:12px">${p.replace(/\n/g,'<br>')}</p>`).join('')+`<p class="sig">${SIGN}</p>`;
+  confetti(25);
+  setTimeout(()=>{$('#nextLetter',L).style.display='inline-block'},2500);
+};
+$('#nextLetter',L).onclick=next;
+
+// page 6: forgive bar
+const F=mk(`<div class="emoji">🥺</div><h1>Will you forgive me?</h1>
+  <div class="bar"><div class="track"><div class="fill"></div><div class="pct">0%</div>
+  <input type="range" min="0" max="100" value="0"></div></div>
+  <p class="sub"></p>`);
+const rng=$('input',F),fill=$('.fill',F),pct=$('.pct',F),sub=$('.sub',F);
+let done=false;
+sub.textContent=FORGIVE_MESSAGES[0];
+rng.oninput=()=>{
+  const v=+rng.value;fill.style.width=v+'%';pct.textContent=v+'%';
+  sub.textContent=FORGIVE_MESSAGES[Math.min(4,Math.floor(v/25))];
+  if(v>=100&&!done){done=true;rng.disabled=true;sub.textContent="Thank you, my love 🥹💕";confetti(80);setTimeout(next,2500)}
+};
+
+// page 7: memories
+const G=mk(`<h1 style="font-size:clamp(26px,5vw,44px);margin-bottom:18px">${MEMORY_TITLE}</h1>
+  <div class="gal">${PHOTOS.map((p,i)=>`<div class="pol" style="--r:${[-3,2,-2,3,-3,2,-2][i%7]}deg">
+    <div class="ph"><img src="${p.src}" alt="" onerror="this.remove();this.parentNode&&0"><span class="fallback">📷</span></div>
+    <div class="cap">${p.cap}</div></div>`).join('')}</div>
+  <div class="lines" style="margin:26px 0 0;color:#fff;font-size:18px">${SONG_LINES.map(l=>`<p>${l}</p>`).join('')}</div>
+  <p class="lines" style="margin:22px 0 0;color:var(--rose);font-style:italic">${MEMORY_END}</p>`);
+G.classList.add('galpage');
+// show fallback emoji only when image missing
+G.querySelectorAll('.ph').forEach(ph=>{
+  const img=$('img',ph),fb=$('.fallback',ph);
+  fb.style.display='none';
+  img.addEventListener('error',()=>fb.style.display='');
+});
+const goOrig=go;
+go=function(n){goOrig(n);if(pages[n]===G){G.querySelectorAll('.pol').forEach((p,i)=>setTimeout(()=>p.classList.add('show'),300+i*350));confetti(30)}};
+
+go(0);
+</script>
+</body>
+</html>
